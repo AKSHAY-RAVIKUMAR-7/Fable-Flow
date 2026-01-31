@@ -34,6 +34,21 @@
                     <a href="#pdf-summarizer" class="nav-link">PDF Summarizer</a>
                 </li>
                 <li class="nav-item">
+                    <a href="#badges" class="nav-link">Badges</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#boss-battles" class="nav-link">Boss Battles</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#leaderboard" class="nav-link">Leaderboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#exam-countdown" class="nav-link">Exams</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#speech-notes" class="nav-link">Voice Notes</a>
+                </li>
+                <li class="nav-item">
                     <a href="#profile" class="nav-link">Profile</a>
                 </li>
                 <li class="nav-item">
@@ -127,6 +142,32 @@
                 <p>Your learning progress overview</p>
             </div>
             
+            <!-- XP/Level Progress Bar -->
+            <div class="xp-container" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                                              padding: 20px; border-radius: 15px; margin-bottom: 25px; color: white;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div>
+                        <h3 id="user-level" style="margin: 0; font-size: 24px;">Level 1</h3>
+                        <p id="user-xp" style="margin: 5px 0 0 0; opacity: 0.9;">0 XP</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p id="user-coins" style="margin: 0 0 8px 0; font-size: 20px; font-weight: bold;">0 🪙</p>
+                        <button onclick="window.gamification && window.gamification.awardXP(10, 'Test XP')" 
+                                style="background: rgba(255,255,255,0.3); border: none; padding: 8px 12px; 
+                                       border-radius: 8px; color: white; cursor: pointer; font-size: 12px;">
+                            +10 XP Test
+                        </button>
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.3); border-radius: 10px; height: 24px; overflow: hidden; position: relative;">
+                    <div id="xp-progress-bar" style="background: linear-gradient(90deg, #ffd700 0%, #ffed4e 100%); 
+                                                      height: 100%; width: 0%; transition: width 0.5s ease;
+                                                      box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);"></div>
+                    <span id="xp-progress-text" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                                                        font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">0%</span>
+                </div>
+            </div>
+            
             <div class="dashboard-grid">
                 <div class="stat-card">
                     <div class="stat-icon">
@@ -178,6 +219,13 @@
                     </div>
                 </div>
             </div>
+            
+            <!-- Study Heatmap -->
+            <div class="heatmap-section" style="margin-top: 30px; background: white; 
+                                                 padding: 25px; border-radius: 15px; 
+                                                 box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <div id="heatmap-container"></div>
+            </div>
         </section>
 
         <!-- Focus Tracker Section -->
@@ -212,6 +260,10 @@
                         <i class="fas fa-video"></i>
                         Toggle Camera
                     </button>
+                    <button id="recalibrate" class="btn btn-secondary" disabled>
+                        <i class="fas fa-sync"></i>
+                        Recalibrate
+                    </button>
                 </div>
 
                 <div class="focus-stats">
@@ -233,6 +285,18 @@
                 <div class="debug-panel" id="focus-debug" style="margin-top: 20px; padding: 15px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 10px; font-family: 'Courier New', monospace; font-size: 12px; color: #00d4aa; backdrop-filter: blur(10px);">
                     <div style="color: #00ff88; font-weight: bold; margin-bottom: 10px;">👁️ Eye Tracking Debug</div>
                     <div>Initializing eye detection...</div>
+                </div>
+                
+                <!-- Accuracy Tips -->
+                <div style="margin-top: 15px; padding: 15px; background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 10px;">
+                    <div style="color: #00d4aa; font-weight: bold; margin-bottom: 8px;">💡 Tips for Best Accuracy:</div>
+                    <div style="font-size: 13px; line-height: 1.6;">
+                        • Position camera at eye level, 50-70cm away<br>
+                        • Ensure good, even lighting on your face<br>
+                        • Look directly at the screen for high focus<br>
+                        • Let the system auto-calibrate (first 2 seconds)<br>
+                        • Click "Recalibrate" if scores seem off
+                    </div>
                 </div>
             </div>
         </section>
@@ -544,12 +608,220 @@
                 </div>
             </div>
         </section>
+        
+        <!-- Badges & Achievements Section -->
+        <section id="badges" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-award"></i> Badges & Achievements</h2>
+                <p>Unlock badges by completing challenges</p>
+            </div>
+            
+            <div class="badges-container" style="max-width: 1200px; margin: 0 auto;">
+                <div id="badges-grid" class="badges-grid"></div>
+            </div>
+        </section>
+        
+        <!-- Boss Battles Section -->
+        <section id="boss-battles" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-dragon"></i> Boss Battles</h2>
+                <p>Challenge yourself against study bosses</p>
+            </div>
+            
+            <div class="boss-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+                                           gap: 20px; max-width: 1200px; margin: 0 auto;">
+                <div class="boss-card" onclick="window.gamification?.startBossBattle('procrastination')" 
+                     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                            color: white; padding: 25px; border-radius: 15px; cursor: pointer;
+                            transition: transform 0.3s;">
+                    <div style="font-size: 48px; text-align: center; margin-bottom: 15px;">😴</div>
+                    <h3 style="text-align: center; margin: 0 0 10px 0;">The Procrastinator</h3>
+                    <p style="opacity: 0.9; font-size: 14px;">HP: 100 | Focus: 80% | Time: 30 min</p>
+                    <p style="opacity: 0.9; font-size: 12px;">Reward: 500 XP</p>
+                </div>
+                
+                <div class="boss-card" onclick="window.gamification?.startBossBattle('distraction')" 
+                     style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); 
+                            color: white; padding: 25px; border-radius: 15px; cursor: pointer;
+                            transition: transform 0.3s;">
+                    <div style="font-size: 48px; text-align: center; margin-bottom: 15px;">🐉</div>
+                    <h3 style="text-align: center; margin: 0 0 10px 0;">Distraction Dragon</h3>
+                    <p style="opacity: 0.9; font-size: 14px;">HP: 150 | Focus: 85% | Time: 45 min</p>
+                    <p style="opacity: 0.9; font-size: 12px;">Reward: 750 XP</p>
+                </div>
+                
+                <div class="boss-card" onclick="window.gamification?.startBossBattle('fatigue')" 
+                     style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); 
+                            color: white; padding: 25px; border-radius: 15px; cursor: pointer;
+                            transition: transform 0.3s;">
+                    <div style="font-size: 48px; text-align: center; margin-bottom: 15px;">😵</div>
+                    <h3 style="text-align: center; margin: 0 0 10px 0;">Fatigue Fiend</h3>
+                    <p style="opacity: 0.9; font-size: 14px;">HP: 200 | Focus: 75% | Time: 60 min</p>
+                    <p style="opacity: 0.9; font-size: 12px;">Reward: 1000 XP</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Leaderboard Section -->
+        <section id="leaderboard" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-bar"></i> Leaderboard</h2>
+                <p>See how you rank among other learners</p>
+            </div>
+            
+            <div class="leaderboard-container" style="max-width: 800px; margin: 0 auto;">
+                <div class="leaderboard-tabs" style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="tab-btn active" onclick="switchLeaderboard('xp')">Top XP</button>
+                    <button class="tab-btn" onclick="switchLeaderboard('focus')">Top Focus Time</button>
+                    <button class="tab-btn" onclick="switchLeaderboard('streak')">Top Streaks</button>
+                </div>
+                
+                <div id="leaderboard-content" style="background: white; border-radius: 15px; 
+                                                      padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <div class="leaderboard-entry" style="display: flex; align-items: center; padding: 15px; 
+                                                           background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%); 
+                                                           border-radius: 10px; margin-bottom: 10px;">
+                        <span style="font-size: 24px; font-weight: bold; width: 50px;">🥇</span>
+                        <span style="flex: 1; font-weight: bold;">You</span>
+                        <span id="your-xp" style="font-weight: bold;">0 XP</span>
+                    </div>
+                    <p style="text-align: center; color: #666; margin-top: 20px;">
+                        Complete more study sessions to climb the leaderboard!
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Exam Countdown Section -->
+        <section id="exam-countdown" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-graduation-cap"></i> Exam Countdown</h2>
+                <p>Track your upcoming exams and deadlines</p>
+            </div>
+            
+            <div class="exam-countdown-container" style="max-width: 900px; margin: 0 auto;">
+                <div style="margin-bottom: 20px; text-align: right;">
+                    <button onclick="window.examCountdown?.showAddExamModal()" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Exam
+                    </button>
+                </div>
+                
+                <div id="exam-list"></div>
+            </div>
+        </section>
+        
+        <!-- Speech-to-Text Notes Section -->
+        <section id="speech-notes" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-microphone"></i> Speech-to-Text Notes</h2>
+                <p>Take notes hands-free with voice recognition</p>
+            </div>
+            
+            <div class="speech-notes-container" style="max-width: 900px; margin: 0 auto;">
+                <!-- Recording Controls -->
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                            color: white; padding: 25px; border-radius: 15px; margin-bottom: 25px;">
+                    <div id="speech-status" style="text-align: center; margin-bottom: 20px; font-size: 16px;">
+                        <i class="fas fa-microphone-slash"></i> Ready to record
+                    </div>
+                    
+                    <div id="live-transcript" style="background: rgba(255,255,255,0.2); 
+                                                      padding: 20px; border-radius: 10px; min-height: 100px; 
+                                                      margin-bottom: 20px; font-size: 14px; line-height: 1.8;">
+                        <span style="opacity: 0.7;">Your voice transcription will appear here...</span>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <button id="start-recording" onclick="window.speechNotes?.startListening()" 
+                                class="btn" style="background: #4caf50; color: white; border: none;">
+                            <i class="fas fa-microphone"></i> Start Recording
+                        </button>
+                        <button id="stop-recording" onclick="window.speechNotes?.stopListening()" 
+                                class="btn" style="background: #ff6b6b; color: white; border: none;" disabled>
+                            <i class="fas fa-stop"></i> Stop Recording
+                        </button>
+                        <button id="save-note" onclick="window.speechNotes?.saveCurrentNote()" 
+                                class="btn btn-primary" disabled>
+                            <i class="fas fa-save"></i> Save Note
+                        </button>
+                        <button onclick="window.speechNotes?.showLanguageSelector()" 
+                                class="btn btn-secondary">
+                            <i class="fas fa-globe"></i> Language
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Notes List -->
+                <div id="notes-list"></div>
+            </div>
+        </section>
     </main>
+
+    <!-- Debug Panel Button -->
+    <button id="debug-btn" style="position: fixed; bottom: 20px; right: 20px; z-index: 10000; 
+                                    background: #667eea; color: white; border: none; 
+                                    padding: 12px 16px; border-radius: 50%; cursor: pointer;
+                                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+                                    font-size: 18px; width: 50px; height: 50px;"
+            onclick="showDebugInfo()">
+        <i class="fas fa-bug"></i>
+    </button>
+
+    <script>
+        function showDebugInfo() {
+            const app = window.app;
+            const info = {
+                'Gamification Loaded': typeof GamificationSystem !== 'undefined',
+                'Heatmap Loaded': typeof StudyHeatmap !== 'undefined',
+                'Exam Countdown Loaded': typeof ExamCountdown !== 'undefined',
+                'Speech Notes Loaded': typeof SpeechToTextNotes !== 'undefined',
+                'App Instance': !!app,
+                'Gamification Instance': !!app?.gamification,
+                'User Level': app?.userData?.stats?.level || 'N/A',
+                'User XP': app?.userData?.stats?.xp || 'N/A',
+                'Badges': app?.userData?.badges?.length || 0,
+                'Exams': app?.userData?.exams?.length || 0,
+                'XP Bar Element': !!document.getElementById('xp-progress-bar'),
+                'Badges Grid Element': !!document.getElementById('badges-grid'),
+                'Exam List Element': !!document.getElementById('exam-list'),
+                'Notes List Element': !!document.getElementById('notes-list')
+            };
+            
+            console.log('=== DEBUG INFO ===');
+            console.table(info);
+            
+            // Test XP award
+            if (app?.gamification) {
+                console.log('Testing XP award...');
+                app.gamification.awardXP(25, 'Debug Test');
+            }
+            
+            alert('Debug info logged to console. Press F12 to view.');
+        }
+    </script>
 
     <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <!-- TensorFlow.js and AI Models for Advanced Face Detection -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.15.0/dist/tf-core.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.15.0/dist/tf-converter.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.15.0/dist/tf-backend-webgl.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.0.7/dist/blazeface.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/face-landmarks-detection@1.0.2/dist/face-landmarks-detection.min.js"></script>
+    
+    <!-- Fallback: face-api.js for compatibility -->
     <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    
+    <!-- PDF.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    
+    <!-- Application Scripts -->
+    <script src="js/gamification.js"></script>
+    <script src="js/heatmap.js"></script>
+    <script src="js/exam-countdown.js"></script>
+    <script src="js/speech-notes.js"></script>
+    <script src="js/focus-config.js"></script>
     <script src="js/theme-manager.js"></script>
     <script src="js/session-check.js"></script>
     <script src="js/app.js"></script>

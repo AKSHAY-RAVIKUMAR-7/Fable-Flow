@@ -7,10 +7,55 @@ class EduFocusApp {
     }
 
     init() {
+        console.log('Initializing EduFocus App...');
         this.setupNavigation();
         this.setupEventListeners();
         this.loadUserProfile();
         this.updateDashboard();
+        
+        // Initialize gamification system
+        if (typeof GamificationSystem !== 'undefined') {
+            console.log('Initializing Gamification System...');
+            this.gamification = new GamificationSystem(this);
+            window.gamification = this.gamification;
+            console.log('Gamification initialized. XP:', this.userData.stats.xp, 'Level:', this.userData.stats.level);
+        } else {
+            console.warn('GamificationSystem not found');
+        }
+        
+        // Initialize heatmap
+        if (typeof StudyHeatmap !== 'undefined') {
+            console.log('Initializing Study Heatmap...');
+            setTimeout(() => {
+                this.heatmap = new StudyHeatmap(this);
+                this.heatmap.renderHeatmap();
+                console.log('Heatmap rendered');
+            }, 100);
+        } else {
+            console.warn('StudyHeatmap not found');
+        }
+        
+        // Initialize exam countdown
+        if (typeof ExamCountdown !== 'undefined') {
+            console.log('Initializing Exam Countdown...');
+            this.examCountdown = new ExamCountdown(this);
+            window.examCountdown = this.examCountdown;
+            console.log('Exam Countdown initialized');
+        } else {
+            console.warn('ExamCountdown not found');
+        }
+        
+        // Initialize speech-to-text notes
+        if (typeof SpeechToTextNotes !== 'undefined') {
+            console.log('Initializing Speech-to-Text Notes...');
+            this.speechNotes = new SpeechToTextNotes(this);
+            window.speechNotes = this.speechNotes;
+            console.log('Speech Notes initialized');
+        } else {
+            console.warn('SpeechToTextNotes not found');
+        }
+        
+        console.log('App initialization complete!');
     }
 
     // Navigation Management
@@ -138,7 +183,17 @@ class EduFocusApp {
     loadUserData() {
         const savedData = localStorage.getItem('eduFocusUserData');
         if (savedData) {
-            return JSON.parse(savedData);
+            const data = JSON.parse(savedData);
+            // Ensure all new properties exist
+            if (!data.stats.xp) data.stats.xp = 0;
+            if (!data.stats.level) data.stats.level = 1;
+            if (!data.stats.coins) data.stats.coins = 0;
+            if (!data.stats.bossesDefeated) data.stats.bossesDefeated = 0;
+            if (!data.heatmapData) data.heatmapData = {};
+            if (!data.exams) data.exams = [];
+            if (!data.badges) data.badges = [];
+            if (!data.leaderboard) data.leaderboard = { weeklyXP: 0, weeklyFocusTime: 0, lastUpdated: new Date().toISOString() };
+            return data;
         }
         return {
             profile: {
@@ -149,15 +204,27 @@ class EduFocusApp {
                 totalStudyTime: 0,
                 averageFocus: 0,
                 pdfsSummarized: 0,
-                studyStreak: 0
+                studyStreak: 0,
+                xp: 0,
+                level: 1,
+                coins: 0,
+                bossesDefeated: 0
             },
             focusData: [],
+            heatmapData: {},
+            exams: [],
             preferences: {
                 focusSensitivity: 5,
                 notifications: true,
                 darkMode: false
             },
-            achievements: ['first-session']
+            achievements: ['first-session'],
+            badges: [],
+            leaderboard: {
+                weeklyXP: 0,
+                weeklyFocusTime: 0,
+                lastUpdated: new Date().toISOString()
+            }
         };
     }
 
@@ -603,9 +670,23 @@ class EduFocusApp {
             focus: focusLevel
         });
         
+        // Update heatmap data
+        const today = new Date().toDateString();
+        if (!this.userData.heatmapData) this.userData.heatmapData = {};
+        if (!this.userData.heatmapData[today]) this.userData.heatmapData[today] = 0;
+        this.userData.heatmapData[today] += 1;
+        
         // Calculate average focus
         const totalFocus = this.userData.focusData.reduce((sum, data) => sum + data.focus, 0);
         this.userData.stats.averageFocus = Math.round(totalFocus / this.userData.focusData.length);
+        
+        // Award XP based on focus level
+        if (this.gamification) {
+            const xpGain = Math.round(focusLevel / 10); // 10 focus = 1 XP
+            if (xpGain > 0) {
+                this.gamification.awardXP(xpGain, 'Study session');
+            }
+        }
         
         this.saveUserData();
         this.updateStats();
@@ -613,6 +694,12 @@ class EduFocusApp {
 
     incrementPdfCount() {
         this.userData.stats.pdfsSummarized++;
+        
+        // Award XP for PDF summarization
+        if (this.gamification) {
+            this.gamification.awardXP(50, 'PDF Summarized');
+        }
+        
         this.saveUserData();
         this.updateStats();
     }
